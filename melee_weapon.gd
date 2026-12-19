@@ -1,7 +1,7 @@
 class_name MeleeWeapon
 extends BaseWeapon
 
-@onready var hitbox = $HitboxArea
+
 
 # --- Hit feel (set per weapon in the Inspector) ---
 @export var hitlag_duration: float = 0.05

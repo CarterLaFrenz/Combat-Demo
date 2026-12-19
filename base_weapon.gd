@@ -3,9 +3,11 @@ extends Node2D
 
 signal attack_started(push_direction: Vector2, push_speed: float, move_multiplier: float)
 signal attack_finished
+signal recovery_started
 
 @onready var anim = $AnimationPlayer
 @onready var cooldown_timer = $CooldownTimer
+@onready var hitbox: Area2D = get_node_or_null("HitboxArea")
 
 # --- Per-weapon data (set these in each weapon scene's Inspector) ---
 @export var combo_chain: Array[String] = []
@@ -21,22 +23,25 @@ var combo_window_open = false
 var combo_queued = false
 var combo_buffered = false
 var combo_index = 0
+var in_recovery = false
 
 
-# TEMPORARY: moves to WeaponManager in the next Phase 0 commit
-func _input(event):
-	if event.is_action_pressed("attack") and not is_attacking and visible:
+
+func request_attack():
+	if not is_attacking:
 		start_attack()
-	elif event.is_action_pressed("attack") and is_attacking:
-		if combo_window_open:
-			combo_queued = true
-		else:
-			combo_buffered = true
+	elif combo_window_open:
+		combo_queued = true
+	else:
+		combo_buffered = true
 
 
 func start_attack():
 	is_attacking = true
 	_play_hit(0)
+
+func swap_in_attack(chain_position: int, from_weapon: BaseWeapon) -> void:
+	start_attack()
 
 
 func _play_hit(index: int):
@@ -44,6 +49,7 @@ func _play_hit(index: int):
 	combo_window_open = false
 	combo_queued = false
 	combo_buffered = false
+	in_recovery = false
 
 	var pivot_direction = Vector2.RIGHT.rotated(get_parent().global_rotation)
 	attack_started.emit(pivot_direction * push_sign, push_speed, move_multiplier)
@@ -69,11 +75,11 @@ func _on_animation_player_animation_finished(_anim_name):
 
 func _on_cooldown_timer_timeout():
 	is_attacking = false
+	in_recovery = false
 	combo_index = 0
 	attack_finished.emit()
 
 
-# TODO: you write this one (see the list)
 func cancel_attack():
 	if not is_attacking:
 		return
@@ -88,6 +94,9 @@ func cancel_attack():
 	_on_string_ended()
 	attack_finished.emit()
 
+func enter_recovery():
+	in_recovery = true
+	recovery_started.emit()
 
 # --- Hooks: children override these. Empty by default. ---
 

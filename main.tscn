@@ -62,6 +62,12 @@ waves = Array[ExtResource("5_4c57u")]([ExtResource("6_efxa6"), ExtResource("7_dg
 wait_time = 3.0
 one_shot = true
 
+[node name="DebugLabel" type="Label" parent="WaveSpawner" unique_id=611624847]
+offset_left = 541.0
+offset_top = 1.0
+offset_right = 581.0
+offset_bottom = 24.0
+
 [node name="StartScreen" type="CanvasLayer" parent="." unique_id=1780159406]
 process_mode = 3
 
