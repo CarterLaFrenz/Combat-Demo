@@ -26,7 +26,7 @@ var combo_buffered = false
 var combo_index = 0
 var in_recovery = false
 var max_index = 0
-
+var chain_multiplier = 1.0
 
 
 func request_attack():
@@ -43,7 +43,8 @@ func start_attack():
 	max_index = combo_chain.size() - 1
 	_play_hit(0)
 
-func swap_in_attack(chain_position: int, from_weapon: BaseWeapon) -> void:
+func swap_in_attack(chain_position: int, from_weapon: BaseWeapon, multiplier: float) -> void:
+	chain_multiplier = multiplier
 	start_attack()
 	max_index = min(swap_follow_up_cap, combo_chain.size() - 1)
 
@@ -81,6 +82,7 @@ func _on_cooldown_timer_timeout():
 	is_attacking = false
 	in_recovery = false
 	combo_index = 0
+	chain_multiplier = 1.0
 	attack_finished.emit()
 
 
@@ -95,6 +97,7 @@ func cancel_attack():
 	combo_queued = false
 	combo_buffered = false
 	combo_index = 0
+	chain_multiplier = 1.0
 
 	_on_string_ended()
 	attack_finished.emit()
@@ -102,6 +105,9 @@ func cancel_attack():
 func enter_recovery():
 	in_recovery = true
 	recovery_started.emit()
+
+func get_damage() -> int:
+	return roundi(damage_chain[combo_index] * chain_multiplier)
 
 # --- Hooks: children override these. Empty by default. ---
 

@@ -17,7 +17,7 @@ func spawn_projectile():
 	var bolt = PROJECTILE_SCENE.instantiate()
 	bolt.global_position = global_position
 	bolt.rotation = get_parent().global_rotation
-	bolt.damage = damage_chain[combo_index]
+	bolt.damage = get_damage()
 	bolt.speed = speed_chain[combo_index]
 	bolt.knockback_force = knockback_chain[combo_index]
 	bolt.scale = scale_chain[combo_index]

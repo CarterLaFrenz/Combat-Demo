@@ -2,6 +2,7 @@ extends Node
 
 @onready var weapons = [$HeavyWeapon, $LightWeapon, $RangedWeapon]
 @onready var player = get_tree().get_first_node_in_group("player")
+@export var chain_damage_bonus: Array[float] = [1.0, 1.25, 1.5]
 var debug_label: Label
 var current_index = 0
 var chain : Array[BaseWeapon] = []
@@ -35,7 +36,7 @@ func _process(_delta):
 		phase = "SWINGING"
 	
 	var hb = "on" if w.hitbox and w.hitbox.monitoring else "off"
-	debug_label.text = "%s: %s | hitbox: %s\nchain: %s\npending: %d" % [w.name, phase, hb, " > ".join(chain.map(func(c): return c.name)), pending_swap]
+	debug_label.text = "%s: %s | hitbox: %s | mult: %.2f\nchain: %s\npending: %d" % [w.name, phase, hb, w.chain_multiplier, " > ".join(chain.map(func(c): return c.name)), pending_swap]
 
 func _input(event):
 	# in _input, TEMP
@@ -95,7 +96,8 @@ func perform_swap(index):
 	from_weapon.cancel_attack()
 	var chain_position = chain.size()
 	chain.append(weapons[current_index])
-	weapons[current_index].swap_in_attack(chain_position, from_weapon)
+	var bonus = chain_damage_bonus[min(chain_position, chain_damage_bonus.size() - 1)]
+	weapons[current_index].swap_in_attack(chain_position, from_weapon, bonus)
 
 func _on_weapon_attack_started(push_direction: Vector2, push_speed: float, move_multiplier: float, weapon: BaseWeapon):
 	if weapon != weapons[current_index]:

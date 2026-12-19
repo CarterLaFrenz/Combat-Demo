@@ -41,6 +41,6 @@ func _on_hitbox_area_area_entered(area):
 		hit_enemies.append(area)
 		var player = get_tree().get_first_node_in_group("player")
 		var knockback_dir = (area.global_position - player.global_position).normalized()
-		area.get_parent().take_damage(damage_chain[combo_index], knockback_dir, knockback_chain[combo_index])
+		area.get_parent().take_damage(get_damage(), knockback_dir, knockback_chain[combo_index])
 		CombatEffects.hitlag(hitlag_duration)
 		CombatEffects.screen_shake(shake_strength, shake_duration)
