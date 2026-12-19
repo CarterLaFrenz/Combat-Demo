@@ -16,6 +16,7 @@ signal recovery_started
 @export var push_speed: float = 0.0
 @export var push_sign: float = 0.0       # +1 = lunge forward, -1 = push back, 0 = none
 @export var move_multiplier: float = 1.0
+@export var swap_follow_up_cap: int = 1
 
 # --- Combo state ---
 var is_attacking = false
@@ -24,6 +25,7 @@ var combo_queued = false
 var combo_buffered = false
 var combo_index = 0
 var in_recovery = false
+var max_index = 0
 
 
 
@@ -38,10 +40,12 @@ func request_attack():
 
 func start_attack():
 	is_attacking = true
+	max_index = combo_chain.size() - 1
 	_play_hit(0)
 
 func swap_in_attack(chain_position: int, from_weapon: BaseWeapon) -> void:
 	start_attack()
+	max_index = min(swap_follow_up_cap, combo_chain.size() - 1)
 
 
 func _play_hit(index: int):
@@ -66,7 +70,7 @@ func open_combo_window():
 
 
 func _on_animation_player_animation_finished(_anim_name):
-	if combo_queued and combo_index < combo_chain.size() - 1:
+	if combo_queued and combo_index < max_index:
 		_play_hit(combo_index + 1)
 	else:
 		_on_string_ended()
@@ -86,6 +90,7 @@ func cancel_attack():
 	anim.stop()
 	cooldown_timer.stop()
 	is_attacking = false
+	in_recovery = false
 	combo_window_open = false
 	combo_queued = false
 	combo_buffered = false
